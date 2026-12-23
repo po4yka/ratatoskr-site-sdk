@@ -2,8 +2,8 @@
 
 `@ratatoskr/site-sdk` and a starter template for a site that shows published notes of a Ratatoskr
 vault. A site is your own repository with your own UI. It reads the current release of its
-publications at run time through the anonymous Content Delivery API (workspace change
-`add-site-publications`, ADR-0011).
+publications at run time through the anonymous Content Delivery API (workspace
+spec `site-content-delivery`, ADR-0011).
 
 - Development: `DEVELOPMENT.md`
 - Architecture: `docs/ARCHITECTURE.md`
@@ -21,11 +21,11 @@ publications at run time through the anonymous Content Delivery API (workspace c
   reads the release and its pages through it.
 - The package is not on npm yet, and `package.json` is `private`. Until it is published, the
   template builds only inside this repository, where it takes the types from `src/`.
-- The package also gives a site the owner mode of SITE-027 (`add-site-owner-editing-and-live`): the
+- The package also gives a site the owner mode of SITE-027 (workspace spec `site-owner-editing`): the
   owner sign-in, the live event stream and the editing helpers. See "Owner mode" below. Their
   types come from the Platform API description and from `sites/site-event.v1`.
 - The package also gives a site its hosting on the Ratatoskr host (SITE-026,
-  `add-site-gateway-hosting`): the reusable workflow `reusable-site-bundle.yml`, which publishes an
+  workspace spec `site-bundles`): the reusable workflow `reusable-site-bundle.yml`, which publishes an
   attested bundle per commit, and the command `ratatoskr-site` with `login` and `deploy`. See
   "Publish and deploy a site" below.
 

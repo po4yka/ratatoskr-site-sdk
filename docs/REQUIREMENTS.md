@@ -1,8 +1,8 @@
 # Requirements
 
-The requirements come from the workspace change `add-site-publications`, specs
-`site-content-delivery` and `site-manifest`, and its design D2 and D10. This file lists the part
-that this repository owns.
+The requirements come from the specs `site-content-delivery` and `site-manifest` in `docs/specs/` of
+`ratatoskr-workspace`. This file lists the part that this repository owns, and
+[`specs/site-sdk.md`](specs/site-sdk.md) says how it behaves today.
 
 1. `@ratatoskr/site-sdk` exposes the types of `sites/release.v1`, `sites/page.v1` and
    `sites/site-manifest.v1` from the pinned contracts.
