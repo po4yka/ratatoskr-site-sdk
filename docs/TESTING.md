@@ -1,6 +1,7 @@
 # Testing
 
-`npm run test` runs Vitest over `tests/**/*.test.ts` and `template/tests/**/*.test.ts` in Node.
+`npm run test` runs Vitest in Node over the test files under `src/`, `tests/`, `template/` and
+`scripts/`. The tests of owner mode and the event stream are beside their code in `src/`.
 
 - A template test builds the template with Vite into a temporary folder. One loopback HTTP server
   plays the sites gateway: it serves the build, and it answers the delivery routes under `/_r/`

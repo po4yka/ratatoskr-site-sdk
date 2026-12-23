@@ -31,4 +31,5 @@ visitor browser ──GET /_r/v1/sites/{site}/content/...──▶ sites gateway
 
 - The types come from the pinned contracts.
 - The template renders a page from its `ast` with DOM nodes and text.
-- The template reads only the anonymous routes under `/v1/sites/{site}/content/`.
+- The template reads only the anonymous routes under `/v1/sites/{site}/content/`. The one exception is
+  the reserved sign-in page, which posts to `/v1/sites/{site}/sessions`.

@@ -4,11 +4,11 @@ references:
   - { id: ratatoskr-workspace, remote: "git@github.com:po4yka/ratatoskr-workspace.git" }
 
 context: |
-  `ratatoskr-site-sdk` — The npm package `@ratatoskr/site-sdk` and the starter site template. A site uses them to read the current release of its publications through the anonymous Content Delivery API of `ratatoskr-sites`.
+  `ratatoskr-site-sdk` — The npm package `@ratatoskr/site-sdk` and the starter site template. A site uses them to read the current release of its publications through the anonymous Content Delivery API of `ratatoskr-sites`, to give its owner a sign-in with live events and edits, and to publish and deploy its bundle.
 
   Stack: TypeScript (strict), Vite for the template, Vitest, ESLint, Prettier, and the generated TypeScript of the site contracts vendored from `ratatoskr-contracts`.
 
-  Tests: Vitest in Node. Tests live in tests/**/*.test.ts and template/tests/**/*.test.ts. A template test builds the template, serves it and the contract fixtures from a stub delivery API on a loopback port, and opens it in a happy-dom browser. `npm run test` runs them and ci.yml already does.
+  Tests: Vitest in Node. Tests live in `*.test.ts` files under src/, tests/, template/ and scripts/. A template test builds the template, serves it and the contract fixtures from a stub delivery API on a loopback port, and opens it in a happy-dom browser. `npm run test` runs them and ci.yml already does.
 
   The gate command list is the fenced block in DEVELOPMENT.md. That list and .github/workflows/ci.yml are one list, and a step in ci.yml fails when they differ, so change both or neither.
 

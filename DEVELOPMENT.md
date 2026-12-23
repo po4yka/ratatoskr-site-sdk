@@ -36,8 +36,8 @@ This list and `.github/workflows/ci.yml` are one list. A step in `ci.yml` and
 
 ## The contract types
 
-`src/contracts/sites/` holds the generated TypeScript of `sites/release.v1`, `sites/page.v1` and
-`sites/site-manifest.v1`, byte-exact from `generated/typescript/json-schema/sites/` of
+`src/contracts/sites/` holds the generated TypeScript of the release, page, site manifest, site
+event, bundle manifest and deploy contracts of `sites`, byte-exact from `generated/typescript/json-schema/sites/` of
 `ratatoskr-contracts`. `contracts/fixtures/sites/` holds the contract fixtures that the tests
 serve, byte-exact from `fixtures/sites/`. `contracts/contracts.lock.json` records the contracts
 commit, and the source path and the SHA-256 of each file. To move the pin:
