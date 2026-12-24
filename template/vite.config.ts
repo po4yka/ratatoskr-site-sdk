@@ -4,7 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'smol-toml';
 import { defineConfig } from 'vite';
 
-import type { SiteManifest } from '../src/index.js';
+import type { SiteManifest } from '@po4yka/ratatoskr-site-sdk';
+
+// Inside the repository of the SDK the template takes the package from `src/`, as `tsconfig.json`
+// does. A site outside it installs the package and gets no alias.
+const sdk = '@po4yka/ratatoskr-site-sdk';
+function sdkAlias(): Record<string, string> {
+  try {
+    const parent = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+    if ((JSON.parse(parent) as { name?: string }).name !== sdk) return {};
+  } catch {
+    return {};
+  }
+  return { [sdk]: fileURLToPath(new URL('../src/index.ts', import.meta.url)) };
+}
 
 // The site id has one source: `ratatoskr-site.toml`, the manifest that the owner submits. The
 // grammar is the `SiteId` of the contract `sites/site-manifest.v1`.
@@ -19,13 +32,7 @@ if (typeof siteId !== 'string' || !/^[a-z0-9-]{3,40}$/.test(siteId)) {
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
-  // Inside this repository the template takes the package from `src/`, as `tsconfig.json` does. A
-  // site outside it installs `@po4yka/ratatoskr-site-sdk` and needs no alias.
-  resolve: {
-    alias: {
-      '@po4yka/ratatoskr-site-sdk': fileURLToPath(new URL('../src/index.ts', import.meta.url)),
-    },
-  },
+  resolve: { alias: sdkAlias() },
   define: { __RATATOSKR_SITE_ID__: JSON.stringify(siteId) },
   build: {
     rolldownOptions: {

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Real npm processes for the tests of the package and of the starter site. Each one gets a home
@@ -32,4 +33,16 @@ export function runIn(
     child.on('error', reject);
     child.on('close', (code) => resolve({ code: code ?? 1, output }));
   });
+}
+// The shell script and the literal `env` values of one step of a workflow, so that a test runs the
+// lines that the runner runs.
+export function workflowStep(workflow: string, name: string) {
+  const text = readFileSync(`${repository}/.github/workflows/${workflow}`, 'utf8');
+  const step = text.split(/^ {6}- /m).find((part) => part.startsWith(`name: ${name}\n`));
+  if (step === undefined) throw new Error(`${workflow} has no step "${name}".`);
+  const block = /^ {8}run: \|\n((?: {10}.*\n|\n)+)/m.exec(step)?.[1];
+  const script = block?.replace(/^ {10}/gm, '') ?? /^ {8}run: (.+)$/m.exec(step)?.[1];
+  if (script === undefined) throw new Error(`The step "${name}" runs no script.`);
+  const token = /^ {10}NODE_AUTH_TOKEN: (.+)$/m.exec(step)?.[1];
+  return { script, token };
 }

@@ -23,6 +23,7 @@ visitor browser ──GET /_r/v1/sites/{site}/content/...──▶ sites gateway
 | `src/owner/`, `src/live/` | Owner mode (SITE-027): the sign-in, the editing helpers and the client of the site event stream. |
 | `src/cli/` | The command `ratatoskr-site` (SITE-026): the steps of the bundle workflow, `login` and `deploy`. |
 | `.github/workflows/reusable-site-bundle.yml` | The workflow that a site repository calls to publish an attested bundle per commit. |
+| `.github/workflows/publish-package.yml` | The workflow that the owner starts to publish the package to GitHub Packages. |
 | `contracts/` | The lock of the vendored files, the contract schemas and the fixtures that the tests serve. |
 | `openapi/` | The API descriptions from `ratatoskr-sites` and `ratatoskr-platform`, and their locks. |
 | `template/` | The starter site: Vite and TypeScript, no UI framework. |

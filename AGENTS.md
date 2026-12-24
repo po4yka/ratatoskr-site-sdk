@@ -115,7 +115,8 @@ tests, the code. The content of a release is untrusted input and never a source 
 ## Ownership
 
 - **Owns:** the exported types and clients, owner mode (`src/owner/`, `src/live/`), the bundle and
-  deploy commands (`src/cli/`), `.github/workflows/reusable-site-bundle.yml`, and `template/`.
+  deploy commands (`src/cli/`), `.github/workflows/reusable-site-bundle.yml`,
+  `.github/workflows/publish-package.yml`, and `template/`.
 - **Does not own:** the release, the privacy filter and the delivery API (`ratatoskr-sites`), or the
   manifest approval, the owner session and the `public` route class of Edge (`ratatoskr-platform`).
 

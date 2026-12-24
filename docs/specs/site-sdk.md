@@ -32,6 +32,16 @@ Tests: `tests/package-name.test.ts`, `tests/package.test.ts`.
 
 Tests: `scripts/check-release.test.ts`.
 
+## Install from GitHub Packages
+
+- The `.npmrc` of the template sends only the scope `@po4yka` to GitHub Packages, and reads the token from `NODE_AUTH_TOKEN`. No file of a site holds the token.
+- The template depends on the version of the package in this repository, and on the versions of the build tools that this repository tests. It has no lockfile: the first `npm install` of the owner writes it.
+- Without `NODE_AUTH_TOKEN`, the script `preinstall` of the template fails and says which token to make. npm 12 runs it before the download. npm 11 runs it after the download, so there the `E401` of npm comes first, and `npm run preinstall` shows the message.
+- The bundle workflow downloads the packages with the token of its job and runs no install script in that step. The next step installs from the cache of npm, without the token, so an install script of a dependency never sees it.
+- When a registry refuses a package with 401, 403 or 404, the bundle workflow fails and names what to check.
+
+Tests: `tests/package.test.ts`, `tests/package-name.test.ts`.
+
 ## Generated client
 
 - The package has a typed client for every route of the Content Delivery API. Its types are generated from the pinned API description.

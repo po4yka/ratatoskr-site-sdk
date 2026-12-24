@@ -72,7 +72,7 @@ jobs:
 
     permissions:
       contents: read
-      packages: write      # push to ghcr.io
+      packages: write      # push to ghcr.io, and read the SDK from npm.pkg.github.com
       id-token: write      # the OIDC token the attestation is signed with; no key is stored anywhere
       attestations: write  # record the attestation against the repository
 
@@ -104,8 +104,26 @@ jobs:
         with:
           node-version: ${{ inputs.node-version }}
 
+      # GitHub Packages asks for a token also for a public package. The token of this job can read
+      # every public package, from a repository of any owner, and the `.npmrc` of the site reads it
+      # from NODE_AUTH_TOKEN. The token can also write packages, so no install script may see it:
+      # this step runs none, and it fills the cache of npm for the next step.
+      - name: Download the packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if npm ci --ignore-scripts 2>&1 | tee "$RUNNER_TEMP/npm-ci.log"; then exit 0; fi
+          if grep -qE 'E40[134]' "$RUNNER_TEMP/npm-ci.log"; then
+            echo "::error::A registry refused a package (see the npm error above). If it is GitHub Packages, check that the .npmrc of the site has the two npm.pkg.github.com lines of the starter template, and that the package is public or gives this repository read access."
+          fi
+          exit 1
+
+      # The packages come from the cache, and the value below is not a token.
       - name: Install
-        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: not-a-token
+        run: npm ci --prefer-offline
 
       - name: Build
         run: eval "$BUILD_COMMAND"
