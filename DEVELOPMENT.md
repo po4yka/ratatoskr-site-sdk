@@ -97,8 +97,28 @@ The tests run in Node. A test reads an injected clock, never the wall clock.
 
 ## Publishing
 
-`package.json` is `private` until the owner decides how `@ratatoskr/site-sdk` is published. No
-workflow publishes it.
+`.github/workflows/publish-package.yml` publishes `@po4yka/ratatoskr-site-sdk` to GitHub Packages.
+That registry accepts only the scope of the owning account. The workflow runs the gate, checks the
+request with `scripts/check-release.ts`, builds one tarball, attests it and publishes it with the
+token of the job. A published version never changes, so each publication needs a new `version` in
+`package.json`, in `package-lock.json` and in the dependency of `template/package.json`.
+
+`npm pack --dry-run` shows what the package holds.
+
+Only the owner does these steps:
+
+1. Before the first publication, move the revision of `reusable-site-bundle.yml` to a commit of
+   `main` that has the step "Download the packages". The revision is in `README.md`, in
+   `site-bundle-fixture.yml`, in `src/cli/deploy-proof.ts` and in the server policy, and they move
+   together. The package carries the revision, and `ratatoskr-site deploy` refuses a bundle of
+   another one.
+2. Start the workflow `publish-package` on `main`, with the version of `package.json`.
+3. After the first publication, open the settings of the package and look at its visibility. Set it
+   to public if it is private. A public package cannot become private again.
+4. Check the first install outside this repository: copy the template, run `npm install` with a
+   token, and let the bundle workflow run in a repository that is not this one.
+5. Check the attestation: `npm pack @po4yka/ratatoskr-site-sdk@<version>`, then
+   `gh attestation verify <file>.tgz --repo po4yka/ratatoskr-site-sdk`.
 
 ## After you clone
 

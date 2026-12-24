@@ -1,4 +1,4 @@
-import type { Page } from '@ratatoskr/site-sdk';
+import type { Page } from '@po4yka/ratatoskr-site-sdk';
 
 import { renderNodes } from './render.js';
 

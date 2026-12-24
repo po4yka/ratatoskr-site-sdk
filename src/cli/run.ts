@@ -92,6 +92,10 @@ const commands: Record<string, (args: string[], deps: CliDeps) => Promise<number
 
 // The exit status: 0 on success, 1 when the command fails, and 2 for an unknown command.
 export async function run(argv: string[], deps: CliDeps): Promise<number> {
+  if (argv[0] === '--help') {
+    deps.out(usage);
+    return 0;
+  }
   const name = argv[0] === 'bundle' ? argv.slice(0, 2).join(' ') : (argv[0] ?? '');
   const command = commands[name];
   if (command === undefined) {

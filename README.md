@@ -1,7 +1,7 @@
 # Ratatoskr Site SDK
 
-`@ratatoskr/site-sdk` and a starter template for a site that shows published notes of a Ratatoskr
-vault. A site is your own repository with your own UI. It reads the current release of its
+`@po4yka/ratatoskr-site-sdk` and a starter template for a site that shows published notes of a
+Ratatoskr vault. A site is your own repository with your own UI. It reads the current release of its
 publications at run time through the anonymous Content Delivery API (workspace
 spec `site-content-delivery`, ADR-0011).
 
@@ -19,8 +19,9 @@ spec `site-content-delivery`, ADR-0011).
   of each answer for a later `ifNoneMatch`, and it refuses a search `q` outside 1 to 256 Unicode
   scalar values, a `limit` outside 1 to 50 and a negative `offset` before the request. The template
   reads the release and its pages through it.
-- The package is not on npm yet, and `package.json` is `private`. Until it is published, the
-  template builds only inside this repository, where it takes the types from `src/`.
+- The package is ready for GitHub Packages, and no version is published yet. The owner starts the
+  publication (`DEVELOPMENT.md`, section Publishing). Until then the template builds only inside
+  this repository, where it takes the package from `src/`.
 - The package also gives a site the owner mode of SITE-027 (workspace spec `site-owner-editing`): the
   owner sign-in, the live event stream and the editing helpers. See "Owner mode" below. Their
   types come from the Platform API description and from `sites/site-event.v1`.
@@ -35,9 +36,16 @@ The template is Vite and TypeScript with no UI framework, so you can add the fra
 want. It has a home page that lists the pages of the current release, and a page view at
 `#/<slug>`.
 
-1. Run `npm ci`.
-2. Write your site in `template/ratatoskr-site.toml` (see the next section).
-3. Run `npm run build`. The site is in `template/dist/`.
+1. Copy `template/` into your own repository, with `.npmrc` and `.ratatoskr/`, and without `tests/`
+   and the `*.test.ts` files.
+2. Give npm a token (see "Install the package").
+3. Run `npm install` once and commit `package-lock.json`. After that, `npm ci` installs the same
+   versions on every machine and in the bundle workflow.
+4. Write your site in `ratatoskr-site.toml` (see "Write the manifest").
+5. Run `npm run build`. The site is in `dist/`.
+
+To try the template in a clone of this repository, run `npm ci` and `npm run build` at its root. The
+site is in `template/dist/`, and no token is necessary.
 
 The template reads the delivery API on the origin of the site, under `/_r/`. The sites gateway
 forwards `/_r/*` to Edge, so the site needs no API address and no CORS. It sends no credential.
@@ -45,6 +53,23 @@ forwards `/_r/*` to Edge, so the site needs no API address and no CORS. It sends
 The template renders a page from its `ast`, with DOM nodes and text. A page also carries `html`, the
 same body as markup that the producer sanitised. The template does not use it. If you use it, you
 put markup from the release into your document, so keep the rule of `SECURITY.md` in your site.
+
+## Install the package
+
+The package is on GitHub Packages, which asks for a token also for a public package.
+
+1. On GitHub, make a **classic** personal access token with only the scope `read:packages`. A
+   fine-grained token does not work.
+2. Run `export NODE_AUTH_TOKEN=<the token>` before `npm install` or `npm ci`.
+
+The `.npmrc` of the template sends the scope `@po4yka` to GitHub Packages and names the variable.
+Never write the token in a file of your site. If npm fails with `E401`, the variable is missing or
+the token is wrong. npm 12 tells you what to do before it downloads. npm 11, which comes with
+Node 24 and 26, prints only the `E401`; run `npm run preinstall` to read the same message.
+
+The bundle workflow needs no token of yours: it reads the package with the token of its own job, for
+which `packages: write` is enough. This works in a repository of any owner while the package is
+public.
 
 ## Write the manifest
 
@@ -181,8 +206,8 @@ repository_id = "1420131953"
 ```
 
 1. **Publish a bundle per commit.** Call the reusable workflow from the site repository on a push
-   to its default branch. Pin it to a commit of this repository, and keep `@ratatoskr/site-sdk` in
-   the site's lockfile at the same version, because the workflow runs the steps of that package:
+   to its default branch. Pin it to a commit of this repository, and keep
+   `@po4yka/ratatoskr-site-sdk` in the site's lockfile at the same version, because the workflow runs the steps of that package:
 
    ```yaml
    on:
@@ -224,6 +249,9 @@ repository_id = "1420131953"
    verified stored commit through `POST /v1/sites/{site}/deploys/{commit}/activate` without a registry
    download. Current approval and policy still apply to that rollback.
    `--repository owner/name` names the repository when the remote `origin` is not on GitHub.
+
+The revision shown above is older than the step that gives npm a token, so it cannot install the
+package from GitHub Packages. It moves to a revision with that step before the first publication.
 
 The server permits the workflow revision shown above. Move that pin and the server policy together
 in a reviewed change. A failed proof, foreign repository ID, changed digest or unapproved binding

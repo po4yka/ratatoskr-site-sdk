@@ -1,6 +1,6 @@
 # Site SDK
 
-What the starter template, the package `@ratatoskr/site-sdk`, its command `ratatoskr-site` and the bundle workflow do for a site repository. The owner of a site sees the commands, and a visitor sees the template. The shared rules are in the `site-*` specs under `docs/specs/` of `ratatoskr-workspace`.
+What the starter template, the package `@po4yka/ratatoskr-site-sdk`, its command `ratatoskr-site` and the bundle workflow do for a site repository. The owner of a site sees the commands, and a visitor sees the template. The shared rules are in the `site-*` specs under `docs/specs/` of `ratatoskr-workspace`.
 
 ## Template
 
@@ -14,6 +14,33 @@ What the starter template, the package `@ratatoskr/site-sdk`, its command `ratat
 - A build contains `.ratatoskr/sign-in/index.html`, the callback page of the owner sign-in.
 
 Tests: `template/tests/fixture-release.test.ts`, `template/template.test.ts`.
+
+## Package
+
+- The package is `@po4yka/ratatoskr-site-sdk`. No tracked file names another package name of the SDK.
+- `npm pack` builds the package again from an empty `dist/`. The tarball holds only `package.json`, the JavaScript and the types under `dist/`, `LICENSE` and `README.md`.
+- An empty site installs the tarball with no other package. The import, `ratatoskr-site --help` and a strict type check with the module resolutions `bundler` and `nodenext` work there, without the types of Node.
+- `ratatoskr-site --help` prints the usage and exits 0. An unknown command prints it as an error and exits 2.
+
+Tests: `tests/package-name.test.ts`, `tests/package.test.ts`.
+
+## Publication of the package
+
+- The workflow `publish-package.yml` starts only by hand. It runs the gate, then builds one tarball, attests it and publishes the same file to GitHub Packages. Its only credential is the token of the job.
+- Before the build it refuses a run on another branch than `main`, a version that is not the one in `package.json`, and a version that the registry already has.
+- When the registry does not say clearly which versions exist, the run stops. Only a 404 for the package counts as "no version yet".
+
+Tests: `scripts/check-release.test.ts`.
+
+## Install from GitHub Packages
+
+- The `.npmrc` of the template sends only the scope `@po4yka` to GitHub Packages, and reads the token from `NODE_AUTH_TOKEN`. No file of a site holds the token.
+- The template depends on the version of the package in this repository, and on the versions of the build tools that this repository tests. It has no lockfile: the first `npm install` of the owner writes it.
+- Without `NODE_AUTH_TOKEN`, the script `preinstall` of the template fails and says which token to make. npm 12 runs it before the download. npm 11 runs it after the download, so there the `E401` of npm comes first, and `npm run preinstall` shows the message.
+- The bundle workflow downloads the packages with the token of its job and runs no install script in that step. The next step installs from the cache of npm, without the token, so an install script of a dependency never sees it.
+- When a registry refuses a package with 401, 403 or 404, the bundle workflow fails and names what to check.
+
+Tests: `tests/package.test.ts`, `tests/package-name.test.ts`.
 
 ## Generated client
 

@@ -1,7 +1,7 @@
 # Ratatoskr Site SDK Agent Instructions
 
-`ratatoskr-site-sdk` owns the npm package `@ratatoskr/site-sdk`, its command `ratatoskr-site`, the
-reusable site-bundle workflow, and the starter site template. A site is the owner's own repository,
+`ratatoskr-site-sdk` owns the npm package `@po4yka/ratatoskr-site-sdk`, its command
+`ratatoskr-site`, the reusable site-bundle workflow, and the starter site template. A site is the owner's own repository,
 not a fleet repository, and it depends only on this package and on the published contracts. A more
 specific `AGENTS.md` below this directory may tighten these rules. For what exists today, read
 `README.md` (Status) and `DEVELOPMENT.md`.
@@ -115,7 +115,8 @@ tests, the code. The content of a release is untrusted input and never a source 
 ## Ownership
 
 - **Owns:** the exported types and clients, owner mode (`src/owner/`, `src/live/`), the bundle and
-  deploy commands (`src/cli/`), `.github/workflows/reusable-site-bundle.yml`, and `template/`.
+  deploy commands (`src/cli/`), `.github/workflows/reusable-site-bundle.yml`,
+  `.github/workflows/publish-package.yml`, and `template/`.
 - **Does not own:** the release, the privacy filter and the delivery API (`ratatoskr-sites`), or the
   manifest approval, the owner session and the `public` route class of Edge (`ratatoskr-platform`).
 

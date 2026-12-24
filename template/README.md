@@ -3,6 +3,16 @@
 A site built with Vite and TypeScript, with no UI framework. See the `README.md` of
 `ratatoskr-site-sdk` for the manifest, the capabilities and owner mode.
 
+## Install
+
+`.npmrc` takes `@po4yka/ratatoskr-site-sdk` from GitHub Packages, which asks for a token also for a
+public package. Make a classic personal access token with only the scope `read:packages`, and run
+`export NODE_AUTH_TOKEN=<the token>` before `npm install` or `npm ci`. If npm fails with `E401`, run
+`npm run preinstall` to read what to do. Never write the token in a file of the site.
+
+Run `npm install` once and commit `package-lock.json`. The bundle workflow runs `npm ci` with the
+token of its own job.
+
 ## Reserved path
 
 `.ratatoskr/sign-in/index.html` is the sign-in callback of the site owner. `/.ratatoskr/` is

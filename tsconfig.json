@@ -15,7 +15,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "paths": { "@ratatoskr/site-sdk": ["./src/index.ts"] }
+    "paths": { "@po4yka/ratatoskr-site-sdk": ["./src/index.ts"] }
   },
   "include": [
     "src/**/*.ts",
