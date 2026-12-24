@@ -24,6 +24,14 @@ Tests: `template/tests/fixture-release.test.ts`, `template/template.test.ts`.
 
 Tests: `tests/package-name.test.ts`, `tests/package.test.ts`.
 
+## Publication of the package
+
+- The workflow `publish-package.yml` starts only by hand. It runs the gate, then builds one tarball, attests it and publishes the same file to GitHub Packages. Its only credential is the token of the job.
+- Before the build it refuses a run on another branch than `main`, a version that is not the one in `package.json`, and a version that the registry already has.
+- When the registry does not say clearly which versions exist, the run stops. Only a 404 for the package counts as "no version yet".
+
+Tests: `scripts/check-release.test.ts`.
+
 ## Generated client
 
 - The package has a typed client for every route of the Content Delivery API. Its types are generated from the pinned API description.

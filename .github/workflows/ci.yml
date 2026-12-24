@@ -9,6 +9,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # `publish-package.yml` runs this gate before it publishes.
+  workflow_call:
   # Weekly on main, so a date-dependent test or a runner change is caught without a push.
   schedule:
     - cron: "7 5 * * 1"
