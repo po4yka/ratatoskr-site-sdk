@@ -221,7 +221,7 @@ repository_id = "1420131953"
          packages: write
          id-token: write
          attestations: write
-       uses: po4yka/ratatoskr-site-sdk/.github/workflows/reusable-site-bundle.yml@89331e6aa0b845c3565c1d9785b0dd5038e2de81
+       uses: po4yka/ratatoskr-site-sdk/.github/workflows/reusable-site-bundle.yml@d054bc933227f4fd3b82c33ffac99cb0f4f7aed4
        with:
          site-id: docs
    ```
@@ -249,9 +249,6 @@ repository_id = "1420131953"
    verified stored commit through `POST /v1/sites/{site}/deploys/{commit}/activate` without a registry
    download. Current approval and policy still apply to that rollback.
    `--repository owner/name` names the repository when the remote `origin` is not on GitHub.
-
-The revision shown above is older than the step that gives npm a token, so it cannot install the
-package from GitHub Packages. It moves to a revision with that step before the first publication.
 
 The server permits the workflow revision shown above. Move that pin and the server policy together
 in a reviewed change. A failed proof, foreign repository ID, changed digest or unapproved binding
