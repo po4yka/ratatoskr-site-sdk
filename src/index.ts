@@ -1,4 +1,4 @@
-// The public entry point of `@ratatoskr/site-sdk`: the contract types of a release, a page and a
+// The public entry point of `@po4yka/ratatoskr-site-sdk`: the contract types of a release, a page and a
 // site manifest, from the generated TypeScript of the pinned contracts (`src/contracts/`), and the
 // typed client of the Content Delivery API (`src/client.ts`), and the owner mode of a site
 // (`src/owner/`). The contract files declare their shared names (`SiteId`, `Slug`, ...) each, so

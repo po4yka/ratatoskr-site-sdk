@@ -1,7 +1,7 @@
 # Ratatoskr Site SDK
 
-`@ratatoskr/site-sdk` and a starter template for a site that shows published notes of a Ratatoskr
-vault. A site is your own repository with your own UI. It reads the current release of its
+`@po4yka/ratatoskr-site-sdk` and a starter template for a site that shows published notes of a
+Ratatoskr vault. A site is your own repository with your own UI. It reads the current release of its
 publications at run time through the anonymous Content Delivery API (workspace
 spec `site-content-delivery`, ADR-0011).
 
@@ -181,8 +181,8 @@ repository_id = "1420131953"
 ```
 
 1. **Publish a bundle per commit.** Call the reusable workflow from the site repository on a push
-   to its default branch. Pin it to a commit of this repository, and keep `@ratatoskr/site-sdk` in
-   the site's lockfile at the same version, because the workflow runs the steps of that package:
+   to its default branch. Pin it to a commit of this repository, and keep
+   `@po4yka/ratatoskr-site-sdk` in the site's lockfile at the same version, because the workflow runs the steps of that package:
 
    ```yaml
    on:

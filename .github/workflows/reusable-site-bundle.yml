@@ -8,7 +8,7 @@
 # build-provenance attestation beside it. `ratatoskr-site deploy` verifies that attestation against
 # this workflow before it sends a byte to the host.
 #
-# The steps are subcommands of `@ratatoskr/site-sdk`, which the site installs with `npm ci`, so the
+# The steps are subcommands of `@po4yka/ratatoskr-site-sdk`, which the site installs with `npm ci`, so the
 # steps come from the version that the site locks. Move this pin and that version together.
 name: site-bundle
 

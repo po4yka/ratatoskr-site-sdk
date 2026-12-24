@@ -9,14 +9,14 @@ route class of Edge (workspace spec `site-route-classes`; ADR-0011).
 ```text
 visitor browser ──GET /_r/v1/sites/{site}/content/...──▶ sites gateway ──▶ Edge (public) ──▶ ratatoskr-sites
       ▲
-      └── site bundle (built from template/, uses @ratatoskr/site-sdk)
+      └── site bundle (built from template/, uses @po4yka/ratatoskr-site-sdk)
 ```
 
 ## Parts
 
 | Part | Job |
 |---|---|
-| `src/` | The package `@ratatoskr/site-sdk`. |
+| `src/` | The package `@po4yka/ratatoskr-site-sdk`. |
 | `src/contracts/` | The generated TypeScript of the site contracts, vendored from `ratatoskr-contracts`. |
 | `src/generated/` | The types of the Content Delivery API and of the owner routes of Edge, generated from `openapi/`. |
 | `src/client.ts` | The typed client for the four delivery routes. |

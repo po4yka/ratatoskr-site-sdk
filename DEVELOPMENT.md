@@ -97,7 +97,7 @@ The tests run in Node. A test reads an injected clock, never the wall clock.
 
 ## Publishing
 
-`package.json` is `private` until the owner decides how `@ratatoskr/site-sdk` is published. No
+`package.json` is `private` until the owner decides how `@po4yka/ratatoskr-site-sdk` is published. No
 workflow publishes it.
 
 ## After you clone

@@ -1,4 +1,4 @@
-import type { Release } from '@ratatoskr/site-sdk';
+import type { Release } from '@po4yka/ratatoskr-site-sdk';
 
 // The path of the page view of a slug. The template routes by the URL fragment, so a static host
 // needs no fallback rule for a page.

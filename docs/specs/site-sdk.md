@@ -1,6 +1,6 @@
 # Site SDK
 
-What the starter template, the package `@ratatoskr/site-sdk`, its command `ratatoskr-site` and the bundle workflow do for a site repository. The owner of a site sees the commands, and a visitor sees the template. The shared rules are in the `site-*` specs under `docs/specs/` of `ratatoskr-workspace`.
+What the starter template, the package `@po4yka/ratatoskr-site-sdk`, its command `ratatoskr-site` and the bundle workflow do for a site repository. The owner of a site sees the commands, and a visitor sees the template. The shared rules are in the `site-*` specs under `docs/specs/` of `ratatoskr-workspace`.
 
 ## Template
 

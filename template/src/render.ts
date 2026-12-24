@@ -1,4 +1,4 @@
-import type { EmbedTarget, PageNode } from '@ratatoskr/site-sdk';
+import type { EmbedTarget, PageNode } from '@po4yka/ratatoskr-site-sdk';
 
 import { assetUrl } from './content.js';
 import { pageHref } from './home.js';

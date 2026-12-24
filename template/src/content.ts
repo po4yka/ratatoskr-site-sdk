@@ -3,7 +3,7 @@ import {
   type DeliveryAnswer,
   type Page,
   type Release,
-} from '@ratatoskr/site-sdk';
+} from '@po4yka/ratatoskr-site-sdk';
 
 // The sites gateway forwards `/_r/*` to Edge, so the delivery API is on the origin of the site. The
 // client sends no credential, not even a cookie of this origin.
