@@ -15,6 +15,15 @@ What the starter template, the package `@po4yka/ratatoskr-site-sdk`, its command
 
 Tests: `template/tests/fixture-release.test.ts`, `template/template.test.ts`.
 
+## Package
+
+- The package is `@po4yka/ratatoskr-site-sdk`. No tracked file names another package name of the SDK.
+- `npm pack` builds the package again from an empty `dist/`. The tarball holds only `package.json`, the JavaScript and the types under `dist/`, `LICENSE` and `README.md`.
+- An empty site installs the tarball with no other package. The import, `ratatoskr-site --help` and a strict type check with the module resolutions `bundler` and `nodenext` work there, without the types of Node.
+- `ratatoskr-site --help` prints the usage and exits 0. An unknown command prints it as an error and exits 2.
+
+Tests: `tests/package-name.test.ts`, `tests/package.test.ts`.
+
 ## Generated client
 
 - The package has a typed client for every route of the Content Delivery API. Its types are generated from the pinned API description.

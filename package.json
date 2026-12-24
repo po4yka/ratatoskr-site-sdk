@@ -1,9 +1,15 @@
 {
   "name": "@po4yka/ratatoskr-site-sdk",
   "version": "0.1.0",
-  "private": true,
   "description": "Types and a starter template for a site that reads a Ratatoskr release through the Content Delivery API.",
   "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/po4yka/ratatoskr-site-sdk.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -18,7 +24,9 @@
     "ratatoskr-site": "dist/cli/main.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
     "contracts:check": "node scripts/check-contracts.mjs",
@@ -28,7 +36,9 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json && vite build template"
+    "build": "npm run build:package && vite build template",
+    "build:package": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build:package"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
