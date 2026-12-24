@@ -230,7 +230,8 @@ repository_id = "1420131953"
    default `dist`), writes the manifest (`ratatoskr-site bundle manifest`) and refuses a commit that
    is not `GITHUB_SHA`. It then pushes the tar to `ghcr.io/<owner>/<repository>:sha-<commit>` with
    `oras` (`ratatoskr-site bundle publish`) and attests the pushed digest. A tag that exists is
-   never pushed again. `hashed-globs` (default `assets/**`) names the content-hashed files.
+   never pushed again. If a run fails after the push, start it again: it attests the bundle that is
+   there, when the build gives the same bytes. `hashed-globs` (default `assets/**`) names the content-hashed files.
 2. **Pair the deploy command once.** In the web client, make a pairing code with the expected kind
    `site_deployer` for the site. On the machine that deploys, run
    `npx ratatoskr-site login --pairing-code - --site docs --api https://<edge>` and type the code;

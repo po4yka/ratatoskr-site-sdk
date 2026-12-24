@@ -14,13 +14,15 @@ import {
   manifestName,
   sha256Hex,
 } from './bundle-paths.js';
+import { hasAttestation, holdsArchive, waitUntilReadable } from './bundle-registry.js';
 import type { CliDeps } from './deps.js';
 import { type TarEntry, writeTar } from './tar.js';
 
 // The publish step of the reusable bundle workflow (workspace spec `site-bundles`): it pushes the
 // bundle of a commit to `<image>:sha-<commit>` with `oras`, unless that tag exists. A published tag
 // never moves. It writes `image`, `digest` and `attest` to `GITHUB_OUTPUT`, and the workflow
-// attests the digest only when `attest` is `true`, that is, when this run pushed it.
+// attests the digest only when `attest` is `true`: this run pushed it, or an earlier run left it
+// without an attestation and this run built the same archive.
 
 export interface PublishOptions {
   // The dir that the manifest step wrote `ratatoskr-bundle.json` into.
@@ -51,9 +53,9 @@ async function output(deps: CliDeps, values: Record<string, string>): Promise<vo
 
 // The archive: the manifest first, then every listed file in the order of the manifest. Each file
 // is checked again against the manifest, so the archive holds exactly what the manifest lists.
-async function bundleEntries(
+async function bundleArchive(
   options: PublishOptions,
-): Promise<{ manifest: BundleManifest; entries: TarEntry[] }> {
+): Promise<{ manifest: BundleManifest; archive: Uint8Array }> {
   const manifestBytes = await readFile(join(options.dir, manifestName));
   const manifest = JSON.parse(manifestBytes.toString('utf8')) as BundleManifest;
   if (manifest.commit !== options.commit) {
@@ -70,14 +72,14 @@ async function bundleEntries(
     }
     entries.push({ path: file.path, bytes });
   }
-  return { manifest, entries };
+  return { manifest, archive: writeTar(entries) };
 }
 
 async function push(options: PublishOptions, deps: CliDeps): Promise<string> {
-  const { manifest, entries } = await bundleEntries(options);
+  const { manifest, archive } = await bundleArchive(options);
   const dir = await mkdtemp(join(tmpdir(), 'ratatoskr-site-bundle-'));
   try {
-    await writeFile(join(dir, bundleFileName), writeTar(entries));
+    await writeFile(join(dir, bundleFileName), archive);
     const pushed = await deps.exec({
       command: 'oras',
       args: [
@@ -105,6 +107,27 @@ async function push(options: PublishOptions, deps: CliDeps): Promise<string> {
   }
 }
 
+// Whether this run must attest the bundle that an earlier run pushed. The attestation says that this
+// workflow built the digest, so a tag that holds another archive never gets one.
+async function mustAttest(
+  options: PublishOptions & { digest: string },
+  deps: CliDeps,
+): Promise<boolean> {
+  const ref = `${options.image}:sha-${options.commit}`;
+  const reference = `${options.image}@${options.digest}`;
+  if (await hasAttestation(reference, deps)) return false;
+  const { archive } = await bundleArchive(options);
+  const archiveDigest = `sha256:${sha256Hex(archive)}`;
+  if (!(await holdsArchive({ reference, archiveDigest }, deps))) {
+    throw new CliError(
+      `${ref} has no attestation, and it does not hold the archive that this run built. ` +
+        'It cannot be attested or deployed. Publish a new commit.',
+    );
+  }
+  await waitUntilReadable(reference, deps);
+  return true;
+}
+
 export async function publishBundle(options: PublishOptions, deps: CliDeps): Promise<number> {
   checked(options.commit, { name: 'full commit SHA', pattern: commitPattern });
   const ref = `${options.image}:sha-${options.commit}`;
@@ -121,10 +144,13 @@ export async function publishBundle(options: PublishOptions, deps: CliDeps): Pro
       throw new CliError(`oras gave no sha256 digest for ${ref}: ${found.stdout.trim()}`);
     }
     deps.out(`${ref} already exists at ${digest}; nothing is published.`);
-    await output(deps, { image: options.image, digest, attest: 'false' });
+    const attest = await mustAttest({ ...options, digest }, deps);
+    if (attest) deps.out(`${digest} has no attestation, so this run attests it.`);
+    await output(deps, { image: options.image, digest, attest: String(attest) });
     return 0;
   }
   const digest = await push(options, deps);
+  await waitUntilReadable(`${options.image}@${digest}`, deps);
   deps.out(`published ${ref} at ${digest}`);
   await output(deps, { image: options.image, digest, attest: 'true' });
   return 0;

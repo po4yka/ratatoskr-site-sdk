@@ -30,6 +30,7 @@ export interface CliDeps {
   cwd: string;
   // The whole standard input of the command.
   stdin(): Promise<string>;
+  sleep(milliseconds: number): Promise<void>;
   out(line: string): void;
   err(line: string): void;
 }
