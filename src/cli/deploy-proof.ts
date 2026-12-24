@@ -4,7 +4,7 @@ import type { CliDeps } from './deps.js';
 
 export const signerWorkflow =
   'po4yka/ratatoskr-site-sdk/.github/workflows/reusable-site-bundle.yml';
-export const signerCommit = '89331e6aa0b845c3565c1d9785b0dd5038e2de81';
+export const signerCommit = 'd054bc933227f4fd3b82c33ffac99cb0f4f7aed4';
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

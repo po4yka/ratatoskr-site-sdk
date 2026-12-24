@@ -107,11 +107,9 @@ token of the job. A published version never changes, so each publication needs a
 
 Only the owner does these steps:
 
-1. Before the first publication, move the revision of `reusable-site-bundle.yml` to a commit of
-   `main` that has the step "Download the packages". The revision is in `README.md`, in
-   `site-bundle-fixture.yml`, in `src/cli/deploy-proof.ts` and in the server policy, and they move
-   together. The package carries the revision, and `ratatoskr-site deploy` refuses a bundle of
-   another one.
+1. Check that the server policy permits the revision of `reusable-site-bundle.yml` that
+   `src/cli/deploy-proof.ts` names (`SIGNER_COMMIT` of `ratatoskr-sites`). The package carries that
+   revision, and the policy holds exactly one, so a package with another one cannot deploy.
 2. Start the workflow `publish-package` on `main`, with the version of `package.json`.
 3. After the first publication, open the settings of the package and look at its visibility. Set it
    to public if it is private. A public package cannot become private again.

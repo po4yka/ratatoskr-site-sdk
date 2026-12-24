@@ -17,7 +17,7 @@ jobs:
       packages: write # Publish the public synthetic fixture to GHCR.
       id-token: write # Sign provenance with the hosted runner identity.
       attestations: write # Record the proof beside this fixture commit.
-    uses: po4yka/ratatoskr-site-sdk/.github/workflows/reusable-site-bundle.yml@89331e6aa0b845c3565c1d9785b0dd5038e2de81 # zizmor: ignore[stale-action-refs]
+    uses: po4yka/ratatoskr-site-sdk/.github/workflows/reusable-site-bundle.yml@d054bc933227f4fd3b82c33ffac99cb0f4f7aed4 # zizmor: ignore[stale-action-refs]
     with:
       site-id: provenance-fixture
       build-command: npm run build
