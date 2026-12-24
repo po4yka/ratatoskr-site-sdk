@@ -13,6 +13,8 @@ export interface FakeCli {
   out: string[];
   err: string[];
   secrets: Map<string, string>;
+  // The pauses that the command asked for. None of them takes time in a test.
+  pauses: number[];
 }
 
 export interface FakeCliOptions {
@@ -32,6 +34,7 @@ export function fakeCli(options: FakeCliOptions = {}): FakeCli {
   const out: string[] = [];
   const err: string[] = [];
   const secrets = new Map<string, string>();
+  const pauses: number[] = [];
   const handler = options.exec ?? (() => failed('no such command in this test'));
   const deps: CliDeps = {
     exec: async (call) => {
@@ -49,10 +52,14 @@ export function fakeCli(options: FakeCliOptions = {}): FakeCli {
     env: options.env ?? {},
     cwd: options.cwd ?? process.cwd(),
     stdin: () => Promise.resolve(options.stdin ?? ''),
+    sleep: (milliseconds) => {
+      pauses.push(milliseconds);
+      return Promise.resolve();
+    },
     out: (line) => out.push(line),
     err: (line) => err.push(line),
   };
-  return { deps, calls, out, err, secrets };
+  return { deps, calls, out, err, secrets, pauses };
 }
 
 export const commit = '3f6c2a9e8b1d4c7f0a5e2b9d6c3f8a1e4b7d0c2f';

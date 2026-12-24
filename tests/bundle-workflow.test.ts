@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { ExecCall } from '../src/cli/deps.js';
 import { run } from '../src/cli/run.js';
 import { buildOutput, commit, failed, fakeCli, ok } from './fake-cli.js';
 
@@ -12,8 +13,18 @@ import { buildOutput, commit, failed, fakeCli, ok } from './fake-cli.js';
 // digest"): the publish step of the reusable bundle workflow, with a fake `oras`.
 const image = 'ghcr.io/owner/docs-site';
 const existing = `sha256:${'d'.repeat(64)}`;
+const descriptor = {
+  mediaType: 'application/vnd.oci.image.manifest.v1+json',
+  digest: existing,
+  size: 712,
+};
+const attestation = { artifactType: 'application/vnd.dev.sigstore.bundle.v0.3+json' };
 // What oras prints when the tag of this commit does not exist.
 const absentTag = `Error: ${image}:sha-${commit}: not found`;
+
+// The read before the push names the tag, and the read after it names the pushed digest.
+const readsTag = (call: ExecCall) =>
+  call.args[0] === 'manifest' && call.args.includes(`${image}:sha-${commit}`);
 
 let dirs: string[] = [];
 
@@ -28,19 +39,15 @@ describe('the publish step', () => {
     const outputs = await mkdtemp(join(tmpdir(), 'ratatoskr-github-output-'));
     dirs = [dir, outputs];
     const githubOutput = join(outputs, 'output');
-    // The fake `oras` has the tag: `manifest fetch` answers its descriptor.
+    // The fake `oras` has the tag and its attestation: `manifest fetch` answers the descriptor.
     const cli = fakeCli({
       env: { GITHUB_SHA: commit, GITHUB_OUTPUT: githubOutput },
       exec: (call) =>
         call.command === 'oras' && call.args[0] === 'manifest'
-          ? ok(
-              JSON.stringify({
-                mediaType: 'application/vnd.oci.image.manifest.v1+json',
-                digest: existing,
-                size: 712,
-              }),
-            )
-          : failed('not expected'),
+          ? ok(JSON.stringify(descriptor))
+          : call.args[0] === 'discover'
+            ? ok(JSON.stringify({ referrers: [attestation] }))
+            : failed('not expected'),
     });
 
     const code = await run(
@@ -50,11 +57,12 @@ describe('the publish step', () => {
 
     expect(cli.calls.map((call) => [call.command, ...call.args])).toEqual([
       ['oras', 'manifest', 'fetch', '--descriptor', `${image}:sha-${commit}`],
+      ['oras', 'discover', '--format', 'json', `${image}@${existing}`],
     ]);
     expect(cli.calls.filter((call) => call.args[0] === 'push')).toEqual([]);
     expect(code).toBe(0);
     expect(cli.out.join('\n')).toContain(`${image}:sha-${commit} already exists at ${existing}`);
-    // The workflow attests only a digest that this run pushed.
+    // The bundle has its attestation, so the workflow makes no second one.
     const written = await readFile(githubOutput, 'utf8');
     expect(written).toContain('attest=false\n');
     expect(written).toContain(`digest=${existing}\n`);
@@ -96,9 +104,7 @@ describe('the publish step', () => {
     const cli = fakeCli({
       env: { GITHUB_SHA: commit, GITHUB_OUTPUT: githubOutput },
       exec: (call) =>
-        call.args[0] === 'manifest'
-          ? failed(`Error: ${image}:sha-${commit}: not found`)
-          : ok(`${pushed}\n`),
+        readsTag(call) ? failed(`Error: ${image}:sha-${commit}: not found`) : ok(`${pushed}\n`),
     });
     const manifest = ['--site', 'docs', '--repository', 'owner/docs-site', '--commit', commit];
     expect(await run(['bundle', 'manifest', '--dir', dir, ...manifest], cli.deps)).toBe(0);
@@ -108,7 +114,7 @@ describe('the publish step', () => {
       cli.deps,
     );
 
-    expect(cli.calls.map((call) => call.args[0])).toEqual(['manifest', 'push']);
+    expect(cli.calls.map((call) => call.args[0])).toEqual(['manifest', 'push', 'manifest']);
     expect(code).toBe(0);
     expect(await readFile(githubOutput, 'utf8')).toContain(`digest=${pushed}\nattest=true\n`);
   });
@@ -170,7 +176,7 @@ async function publishAfter(stderr: string) {
   dirs = [dir];
   const cli = fakeCli({
     env: { GITHUB_SHA: commit },
-    exec: (call) => (call.args[0] === 'manifest' ? failed(stderr) : ok(`${existing}\n`)),
+    exec: (call) => (readsTag(call) ? failed(stderr) : ok(`${existing}\n`)),
   });
   const manifest = ['--site', 'docs', '--repository', 'owner/docs-site', '--commit', commit];
   expect(await run(['bundle', 'manifest', '--dir', dir, ...manifest], cli.deps)).toBe(0);
@@ -201,7 +207,8 @@ describe('the not-found answer of oras', () => {
   ])('pushes when oras prints %s', async (stderr) => {
     const { code, verbs } = await publishAfter(stderr);
 
-    expect(verbs).toEqual(['manifest', 'push']);
+    // The last read waits for the pushed digest.
+    expect(verbs).toEqual(['manifest', 'push', 'manifest']);
     expect(code).toBe(0);
   });
 });

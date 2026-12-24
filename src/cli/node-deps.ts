@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { setTimeout } from 'node:timers/promises';
 
 import { CliError } from './bundle-paths.js';
 import { systemCredentials } from './credentials.js';
@@ -35,6 +36,7 @@ export function nodeDeps(): CliDeps {
       for await (const chunk of process.stdin) text += String(chunk);
       return text;
     },
+    sleep: (milliseconds) => setTimeout(milliseconds),
     out: (line) => process.stdout.write(`${line}\n`),
     err: (line) => process.stderr.write(`${line}\n`),
   };

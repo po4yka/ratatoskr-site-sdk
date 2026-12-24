@@ -59,10 +59,13 @@ Tests: `tests/bundle-manifest.test.ts`.
 
 ## Publish
 
-- The publish step pushes a bundle to the tag `sha-<commit>` only when that tag does not exist. An existing tag never moves: the step pushes nothing, reports that the artifact exists and exits 0.
+- The publish step pushes a bundle to the tag `sha-<commit>` only when that tag does not exist. An existing tag never moves: the step pushes nothing and reports that the artifact exists.
+- After a push, the step waits until the registry serves the digest, because the attestation step reads it once and `ghcr.io` can lag. It makes 6 reads in 31 seconds of pauses, then fails and says to run the workflow again.
+- When the tag exists and has no attestation in the registry, a new run of the workflow attests it, so a run that failed after the push can be repaired. It does this only when the artifact holds exactly the archive that this run built. Another archive is refused, and the commit cannot be deployed: the owner publishes a new commit.
+- When the tag exists and has its attestation, the step exits 0 and the workflow makes no second attestation.
 - When the registry does not say clearly that the tag is absent, the step fails and pushes nothing.
 
-Tests: `tests/bundle-workflow.test.ts`.
+Tests: `tests/bundle-workflow.test.ts`, `tests/bundle-attestation.test.ts`.
 
 ## Deploy and login
 
