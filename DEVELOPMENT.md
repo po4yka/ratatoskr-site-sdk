@@ -105,15 +105,22 @@ token of the job. A published version never changes, so each publication needs a
 
 `npm pack --dry-run` shows what the package holds.
 
-Only the owner does these steps:
+Version 0.1.0 was published on 2026-12-25 from the commit `6b00d06`. The next publication needs a
+new version.
+
+Only the owner does these steps. Steps 1 and 2 belong to each publication. Steps 3 to 5 check the
+result:
 
 1. Check that the server policy permits the revision of `reusable-site-bundle.yml` that
    `src/cli/deploy-proof.ts` names (`SIGNER_COMMIT` of `ratatoskr-sites`). The package carries that
    revision, and the policy holds exactly one, so a package with another one cannot deploy.
 2. Start the workflow `publish-package` on `main`, with the version of `package.json`.
-3. After the first publication, open the settings of the package and look at its visibility. Set it
-   to public if it is private. A public package cannot become private again.
-4. Check the first install outside this repository: copy the template, run `npm install` with a
+3. Check the visibility of the package. Open
+   <https://github.com/users/po4yka/packages/npm/package/ratatoskr-site-sdk> without a GitHub
+   sign-in. If it does not open, the package is private: set it to public in its settings, under
+   "Danger Zone". A public package cannot become private again. The visibility belongs to the package
+   and not to a version, so one check is enough.
+4. Check an install outside this repository: copy the template, run `npm install` with a
    token, and let the bundle workflow run in a repository that is not this one.
 5. Check the attestation: `npm pack @po4yka/ratatoskr-site-sdk@<version>`, then
    `gh attestation verify <file>.tgz --repo po4yka/ratatoskr-site-sdk`.

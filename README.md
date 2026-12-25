@@ -19,9 +19,9 @@ spec `site-content-delivery`, ADR-0011).
   of each answer for a later `ifNoneMatch`, and it refuses a search `q` outside 1 to 256 Unicode
   scalar values, a `limit` outside 1 to 50 and a negative `offset` before the request. The template
   reads the release and its pages through it.
-- The package is ready for GitHub Packages, and no version is published yet. The owner starts the
-  publication (`DEVELOPMENT.md`, section Publishing). Until then the template builds only inside
-  this repository, where it takes the package from `src/`.
+- Version 0.1.0 of the package is on GitHub Packages, published on 2026-12-25 from the commit
+  `6b00d06`. A copy of the template in your own repository installs it from there (see "Install the
+  package"). Inside this repository the template takes the package from `src/`.
 - The package also gives a site the owner mode of SITE-027 (workspace spec `site-owner-editing`): the
   owner sign-in, the live event stream and the editing helpers. See "Owner mode" below. Their
   types come from the Platform API description and from `sites/site-event.v1`.
@@ -56,11 +56,18 @@ put markup from the release into your document, so keep the rule of `SECURITY.md
 
 ## Install the package
 
-The package is on GitHub Packages, which asks for a token also for a public package.
+The package is on GitHub Packages, which asks for a token also for a public package. An
+account other than the owner's can read it only while it is public. To check that, open
+<https://github.com/users/po4yka/packages/npm/package/ratatoskr-site-sdk> in a browser window where
+you are not signed in to GitHub: a private package does not open there.
 
 1. On GitHub, make a **classic** personal access token with only the scope `read:packages`. A
    fine-grained token does not work.
 2. Run `export NODE_AUTH_TOKEN=<the token>` before `npm install` or `npm ci`.
+
+In a copy of the template, `npm install` is then enough. In another project, copy the two lines with
+`npm.pkg.github.com` from `template/.npmrc` into its `.npmrc`, and run
+`npm install --save-exact @po4yka/ratatoskr-site-sdk@0.1.0`.
 
 The `.npmrc` of the template sends the scope `@po4yka` to GitHub Packages and names the variable.
 Never write the token in a file of your site. If npm fails with `E401`, the variable is missing or
